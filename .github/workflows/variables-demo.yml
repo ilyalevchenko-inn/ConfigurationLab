@@ -1,0 +1,42 @@
+﻿name: Variables Demo
+
+on:
+  workflow_dispatch:
+
+env:
+  GREETING: "Hello from Workflow"
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    env:
+      GREETING: "Hello from Job"
+
+    steps:
+      - name: Step 1 - Original value
+        run: echo "$GREETING"
+
+      - name: Step 2 - Local override
+        run: |
+          export GREETING="Hello from Step"
+          echo "$GREETING"
+
+      - name: Step 3 - Check value
+        run: echo "$GREETING"
+
+      - name: Step 4 - Change GITHUB_ENV
+        run: |
+          echo "GREETING=Hello from GITHUB_ENV" >> "$GITHUB_ENV"
+          echo "$GREETING"
+
+      - name: Step 5 - Check new value
+        run: echo "$GREETING"
+
+  second-job:
+    needs: first-job
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Step 6 - Check value in another job
+        run: echo "$GREETING"
