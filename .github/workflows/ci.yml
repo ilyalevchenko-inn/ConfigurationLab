@@ -1,0 +1,19 @@
+﻿name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: First step
+        run: echo "Hello from GitHub Actions"
+
+      - name: Check .NET
+        run: dotnet --version
+
+      - name: Check Docker
+        run: docker --version
