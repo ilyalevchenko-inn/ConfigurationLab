@@ -5,6 +5,6 @@ public class SampleTests
     [Fact]
     public void Addition_ShouldReturnCorrectResult()
     {
-        Assert.Equal(5, 2 + 2);
+        Assert.Equal(4, 2 + 2);
     }
 }
