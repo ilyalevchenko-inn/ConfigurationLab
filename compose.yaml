@@ -1,0 +1,14 @@
+﻿services:
+  api-staging:
+    image: configurationlab:${IMAGE_TAG}
+    ports:
+      - "${STAGING_PORT}:8080"
+    env_file:
+      - .env.staging
+  api-production:
+    image: configurationlab:${IMAGE_TAG}
+    ports:
+      - "${PRODUCTION_PORT}:8080"
+    env_file:
+      - .env.production
+    
