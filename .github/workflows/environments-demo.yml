@@ -23,6 +23,15 @@ jobs:
           else
             echo "Secret is missing"
           fi
+      - name: Check production-only secret
+        env:
+          PROD_SECRET: ${{ secrets.PROD_ONLY_SECRET }}
+        run: |
+          if [ -n "$PROD_SECRET" ]; then
+            echo "Production secret is available"
+          else
+            echo "Production secret is unavailable"
+          fi
 
   deploy-production:
     needs: deploy-staging
@@ -43,4 +52,13 @@ jobs:
             echo "Secret exists"
           else
             echo "Secret is missing"
+          fi
+      - name: Check production-only secret
+        env:
+          PROD_SECRET: ${{ secrets.PROD_ONLY_SECRET }}
+        run: |
+          if [ -n "$PROD_SECRET" ]; then
+            echo "Production secret is available"
+          else
+            echo "Production secret is unavailable"
           fi
