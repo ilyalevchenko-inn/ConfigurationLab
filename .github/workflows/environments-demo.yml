@@ -1,0 +1,46 @@
+﻿name: Environments Demo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Check configuration
+        env:
+          GREETING: ${{ vars.GREETING }}
+          APP_ENVIRONMENT: ${{ vars.APP_ENVIRONMENT }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          echo "Environment: $APP_ENVIRONMENT"
+          echo "Greeting: $GREETING"
+
+          if [ -n "$DB_PASSWORD" ]; then
+            echo "Secret exists"
+          else
+            echo "Secret is missing"
+          fi
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Check configuration
+        env:
+          GREETING: ${{ vars.GREETING }}
+          APP_ENVIRONMENT: ${{ vars.APP_ENVIRONMENT }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          echo "Environment: $APP_ENVIRONMENT"
+          echo "Greeting: $GREETING"
+
+          if [ -n "$DB_PASSWORD" ]; then
+            echo "Secret exists"
+          else
+            echo "Secret is missing"
+          fi
