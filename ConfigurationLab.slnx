@@ -3,4 +3,5 @@
     <File Path="compose.yaml" />
   </Folder>
   <Project Path="ConfigurationLab.Api/ConfigurationLab.Api.csproj" />
+  <Project Path="ConfigurationLab.Tests/ConfigurationLab.Tests.csproj" />
 </Solution>
