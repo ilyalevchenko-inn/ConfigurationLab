@@ -3,40 +3,31 @@
 on:
   workflow_dispatch:
 
-env:
-  GREETING: "Hello from Workflow"
-
 jobs:
-  first-job:
+  build:
     runs-on: ubuntu-latest
 
-    env:
-      GREETING: "Hello from Job"
+    outputs:
+      image_name: ${{ steps.generate.outputs.image }}
 
     steps:
-      - name: Step 1 - Original value
-        run: echo "$GREETING"
-
-      - name: Step 2 - Local override
+      - name: Generate image name
+        id: generate
         run: |
-          export GREETING="Hello from Step"
-          echo "$GREETING"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
-      - name: Step 3 - Check value
-        run: echo "$GREETING"
+      - name: Read Step Output
+        env:
+          IMAGE_NAME: ${{ steps.generate.outputs.image }}
+        run: echo "$IMAGE_NAME"
 
-      - name: Step 4 - Change GITHUB_ENV
-        run: |
-          echo "GREETING=Hello from GITHUB_ENV" >> "$GITHUB_ENV"
-          echo "$GREETING"
-
-      - name: Step 5 - Check new value
-        run: echo "$GREETING"
-
-  second-job:
-    needs: first-job
+  deploy:
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
-      - name: Step 6 - Check value in another job
-        run: echo "$GREETING"
+      - name: Read Job Output
+        env:
+          IMAGE_NAME: ${{ needs.build.outputs.image_name }}
+        run: echo "$IMAGE_NAME"
