@@ -1,0 +1,57 @@
+﻿name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Docker image tag (commit SHA)
+        required: true
+        type: string
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Set image name
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" >> "$GITHUB_ENV"
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Pull image
+        run: docker pull "$IMAGE"
+
+      - name: Start container
+        env:
+          ASPNETCORE_ENVIRONMENT: ${{ vars.APP_ENVIRONMENT }}
+          Greeting: ${{ vars.GREETING }}
+          Db__Host: ${{ vars.DB_HOST }}
+          Db__Password: ${{ secrets.DB_PASSWORD }}
+        run: |
+          docker run -d \
+            --name api-staging \
+            -p 127.0.0.1:8081:8080 \
+            -e ASPNETCORE_ENVIRONMENT \
+            -e Greeting \
+            -e Db__Host \
+            -e Db__Password \
+            "$IMAGE"
+
+      - name: Verify deployment
+        run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://localhost:8081/info
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f api-staging || true
+
+permissions:
+  contents: read
+  packages: read
